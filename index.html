@@ -1,0 +1,1563 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF7F2">
+<meta name="apple-mobile-web-app-title" content="소소리 단가계산기">
+<title>소소리 단가·순수익 계산기</title>
+<style>
+  :root{
+    --bg:#FAF7F2;
+    --card:#FFFDF9;
+    --ink:#2E2C27;
+    --ink-soft:#4A463E;
+    --muted:#9A9186;
+    --faint:#B0A695;
+    --line:#EDE6D8;
+    --line-2:#F2ECE0;
+    --olive:#3B5249;
+    --olive-deep:#33473F;
+    --tan:#B5835A;
+    --sand:#F6F1E6;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:110px;
+  }
+  .app{max-width:480px;margin:0 auto;padding:0 16px}
+
+  /* header */
+  .hd{padding:24px 4px 6px}
+  .brand{font-size:11px;letter-spacing:.16em;color:var(--tan);font-weight:700}
+  .hd h1{margin:7px 0 6px;font-size:22px;line-height:1.25;letter-spacing:-.02em;color:var(--olive);font-weight:800}
+  .hd .tag{margin:0;font-size:12px;line-height:1.55;color:var(--muted)}
+
+  /* tabs */
+  .tabs{position:sticky;top:0;z-index:30;display:flex;gap:6px;padding:10px 0 12px;
+    pointer-events:none; /* 아래로 흐르는 그라데이션 띠가 내용 터치를 가로채지 않게 */
+    background:linear-gradient(180deg,var(--bg) 72%,rgba(250,247,242,.85) 92%,rgba(250,247,242,0));}
+  .tab{flex:1;appearance:none;border:1px solid var(--line);background:var(--card);color:#6E6A61;
+    font-family:inherit;font-size:12px;font-weight:700;padding:11px 4px;border-radius:12px;cursor:pointer;
+    min-height:44px;pointer-events:auto;
+    transition:background .15s,color .15s,box-shadow .15s,border-color .15s}
+  .tab.on{background:var(--olive);border-color:var(--olive);color:#FBF8F1;box-shadow:0 5px 14px rgba(59,82,73,.22)}
+
+  /* cards */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;
+    box-shadow:0 1px 2px rgba(90,75,50,.035)}
+  .card-t{margin:0 0 12px;font-size:12px;font-weight:800;color:#8C7F68;letter-spacing:.01em;
+    display:flex;align-items:center;gap:7px}
+  .card-t::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--tan);flex:none}
+  .card-t .hint{margin-left:auto;font-size:10.5px;font-weight:600;color:var(--faint);letter-spacing:0}
+
+  /* presets */
+  .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .preset{appearance:none;border:1px solid var(--line);background:#FCFAF4;border-radius:14px;
+    padding:12px 11px;text-align:left;font-family:inherit;cursor:pointer;transition:.15s}
+  .preset .pn{display:block;font-size:13px;font-weight:800;color:var(--ink-soft)}
+  .preset .pd{display:block;font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+  .preset.on{border-color:var(--olive);background:#EEF2EC;box-shadow:inset 0 0 0 1px var(--olive)}
+  .preset.on .pn{color:var(--olive)}
+
+  .cur-box{margin-top:14px;padding-top:13px;border-top:1px dashed var(--line-2)}
+  .cur-lb{margin:0 0 7px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:var(--muted)}
+  .cur-lb i{font-style:normal;font-size:10px;font-weight:800;color:#A9764A;background:#F7EEE2;border-radius:99px;padding:2px 8px}
+
+  /* fields */
+  .field{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0}
+  .field + .field{border-top:1px dashed var(--line-2)}
+  .fl{flex:1;font-size:13px;font-weight:600;color:var(--ink-soft);line-height:1.35}
+  .fl small{display:block;margin-top:2px;font-size:10.5px;font-weight:500;color:var(--muted)}
+  .inp{display:flex;align-items:center;gap:4px;background:#FAF7F0;border:1px solid var(--line);
+    border-radius:11px;padding:0 10px;height:42px;flex:none}
+  .inp input{border:0;background:transparent;outline:none;font-family:inherit;font-size:16px;font-weight:700;
+    color:var(--olive);width:110px;text-align:right;padding:0;min-width:0}
+  .inp em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--faint);flex:none}
+  .inp.wide{width:100%}
+  .inp.wide input{width:100%;text-align:right}
+
+  select{font-family:inherit;font-size:16px;font-weight:700;color:var(--olive);background:#FAF7F0;
+    border:1px solid var(--line);border-radius:11px;padding:11px 10px;width:100%;outline:none}
+  select.sm{font-size:16px;padding:9px 8px}
+
+  .note{margin:9px 0 0;font-size:11px;line-height:1.55;color:var(--muted);background:#FBF8F1;
+    border-radius:10px;padding:9px 11px}
+  .note b{color:var(--olive);font-weight:700}
+
+  /* segmented */
+  .seg{display:flex;gap:4px;background:#F4EFE5;border-radius:11px;padding:3px}
+  .seg button{flex:1;appearance:none;border:0;background:transparent;font-family:inherit;font-size:12.5px;
+    font-weight:700;color:#8B8274;padding:8px 4px;border-radius:9px;cursor:pointer;transition:.15s}
+  .seg button.on{background:var(--card);color:var(--olive);box-shadow:0 1px 4px rgba(90,75,50,.12)}
+  .seg.sm button{font-size:11px;padding:6px 2px}
+
+  /* material rows */
+  .mat{border:1px solid var(--line-2);background:#FEFCF7;border-radius:14px;padding:12px;margin-bottom:9px}
+  .mat-hd{display:flex;gap:8px;align-items:center}
+  .mat-hd input{flex:1;min-width:0;border:0;border-bottom:1px solid var(--line);background:transparent;
+    font-family:inherit;font-size:16px;font-weight:700;color:var(--ink-soft);padding:4px 2px 6px;outline:none}
+  .mat-hd input::placeholder{font-weight:600;color:#BDB4A6}
+  .mat-del{appearance:none;border:1px solid var(--line);background:var(--card);color:#B3A895;
+    width:30px;height:30px;border-radius:9px;font-size:12px;line-height:1;cursor:pointer;flex:none;font-family:inherit}
+  .mat-mode{display:flex;align-items:center;gap:8px;margin:10px 0 9px}
+  .mat-mode .seg{flex:none}
+  .mat-mode .seg button{flex:none;padding:6px 9px;font-size:10.5px}
+  .m-sum{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--olive);white-space:nowrap}
+  .mat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mat-grid.hide{display:none}
+  .mf{display:block}
+  .mf > span.lb{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px}
+  .box{display:flex;align-items:center;background:#FAF7F0;border:1px solid var(--line-2);border-radius:9px;
+    padding:0 8px;height:38px}
+  .box input{width:100%;min-width:0;border:0;background:transparent;outline:none;font-family:inherit;
+    font-size:16px;font-weight:700;color:var(--olive);text-align:right;padding:0}
+  .box em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--faint);margin-left:3px;flex:none}
+  .box select{border:0;background:transparent;padding:0;width:auto;font-size:16px;font-weight:700;
+    color:var(--faint);outline:none;margin-left:2px;flex:none}
+
+  .add-row{appearance:none;width:100%;border:1px dashed #DCD2BF;background:transparent;color:#8B8274;
+    font-family:inherit;font-size:12px;font-weight:700;padding:11px;border-radius:12px;cursor:pointer;margin-top:2px}
+  .add-row:active{background:#F7F2E8}
+
+  .total-line{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;
+    padding-top:11px;border-top:1px dashed var(--line)}
+  .total-line .k{font-size:12px;font-weight:700;color:var(--muted)}
+  .total-line .v{font-size:17px;font-weight:800;color:var(--olive);letter-spacing:-.01em}
+  .break{margin:5px 0 0;font-size:10.5px;font-weight:600;color:var(--faint);text-align:right;letter-spacing:-.01em}
+
+  /* slider */
+  input[type=range]{width:100%;margin:6px 0 2px;-webkit-appearance:none;appearance:none;background:transparent;height:30px}
+  input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:var(--line)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;
+    background:var(--olive);margin-top:-9px;box-shadow:0 2px 8px rgba(59,82,73,.35);border:2px solid #fff}
+  input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:var(--line)}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px;border:2px solid #fff;border-radius:50%;background:var(--olive)}
+  .range-scale{display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:var(--faint);padding:0 3px}
+
+  /* hero */
+  .hero{background:linear-gradient(152deg,#40584E 0%,#33473F 100%);border:0;color:#F7F3E8;
+    border-radius:20px;padding:19px 18px;margin-bottom:12px;box-shadow:0 8px 22px rgba(51,71,63,.18)}
+  .hero-lb{margin:0;font-size:11.5px;font-weight:700;letter-spacing:.05em;color:#C7D2C7}
+  .hero-val{margin:6px 0 0;font-size:38px;line-height:1.05;font-weight:800;letter-spacing:-.03em;
+    font-variant-numeric:tabular-nums}
+  .hero-val small{font-size:17px;font-weight:700;margin-left:2px;letter-spacing:0;color:#DCE4D9}
+  .hero-bd{margin:9px 0 0;font-size:11px;line-height:1.5;color:#B7C4B7}
+  .hero-rate{display:flex;align-items:center;justify-content:space-between;margin-top:13px;padding-top:12px;
+    border-top:1px solid rgba(255,255,255,.14)}
+  .hero-rate span{font-size:11.5px;font-weight:700;color:#C7D2C7}
+  .hero-rate strong{font-size:16px;font-weight:800;color:#FBF7EC;font-variant-numeric:tabular-nums}
+
+  /* mini stats */
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+  .mini{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:12px 13px}
+  .mini span{display:block;font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.3}
+  .mini strong{display:block;margin-top:5px;font-size:17px;font-weight:800;color:var(--olive);letter-spacing:-.01em;
+    font-variant-numeric:tabular-nums}
+  .mini em{display:block;margin-top:3px;font-style:normal;font-size:10px;color:var(--faint);line-height:1.35}
+
+  /* people grid */
+  .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:11px}
+  .pg{background:#FAF7F0;border:1px solid var(--line-2);border-radius:11px;padding:9px 6px;text-align:center}
+  .pg span{display:block;font-size:10px;font-weight:700;color:var(--muted)}
+  .pg b{display:block;margin-top:3px;font-size:12px;font-weight:800;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .pg.on{background:#EEF2EC;border-color:#C9D6C6}
+  .pg.on b{color:var(--olive)}
+
+  /* chips */
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .chip{appearance:none;border:1px solid var(--line);background:#FCFAF4;color:#6E6A61;font-family:inherit;
+    font-size:11.5px;font-weight:700;padding:8px 12px;border-radius:99px;cursor:pointer}
+  .chip.on{background:var(--olive);border-color:var(--olive);color:#FBF8F1}
+
+  /* breakdown rows */
+  .rows{display:flex;flex-direction:column;gap:0}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;font-size:12.5px}
+  .row + .row{border-top:1px dashed var(--line-2)}
+  .row .k{color:var(--muted);font-weight:600}
+  .row .v{font-weight:800;color:var(--ink-soft);font-variant-numeric:tabular-nums;text-align:right}
+  .row.hl{border-top:1px solid var(--line);margin-top:3px;padding-top:11px}
+  .row.hl .k{color:var(--olive);font-weight:800}
+  .row.hl .v{color:var(--olive);font-size:16px}
+  .row .v.neg{color:#B4573F}
+
+  /* badge */
+  .badge{border-radius:15px;padding:14px 15px;margin-bottom:12px;border:1px solid}
+  .badge .bt{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:800;letter-spacing:-.01em}
+  .badge .bd{margin:6px 0 0;font-size:11.5px;line-height:1.55}
+  .badge.good{background:#EAF2E7;border-color:#C3D6BC;color:#2F6B4B}
+  .badge.good .bd{color:#4C7A5E}
+  .badge.soso{background:#FBF2DF;border-color:#E9D3A4;color:#8A6520}
+  .badge.soso .bd{color:#9C7C3C}
+  .badge.bad{background:#FBEAE5;border-color:#EBBDB2;color:#A24630}
+  .badge.bad .bd{color:#B3654E}
+
+  /* misc */
+  .sub-note{margin:10px 0 0;font-size:11px;line-height:1.6;color:var(--muted)}
+  .sub-note b{color:var(--olive)}
+  .quote{margin:10px 0 0;padding:13px 14px;background:#FBF8F1;border-left:3px solid var(--tan);
+    border-radius:0 12px 12px 0;font-size:12px;line-height:1.7;color:#5F5A50;white-space:pre-wrap}
+  .copy-btn{appearance:none;margin-top:10px;width:100%;border:0;background:var(--olive);color:#FBF8F1;
+    font-family:inherit;font-size:12.5px;font-weight:800;padding:12px;border-radius:12px;cursor:pointer}
+  .copy-btn:active{opacity:.85}
+  .foot{text-align:center;font-size:10.5px;color:var(--faint);line-height:1.6;padding:8px 10px 0}
+
+  .hide{display:none !important}
+
+  /* bottom bar */
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;justify-content:center;
+    pointer-events:none;padding:0 16px calc(10px + env(safe-area-inset-bottom))}
+  .bar-in{pointer-events:auto;width:100%;max-width:448px;display:flex;align-items:center;gap:14px;
+    background:rgba(255,253,249,.94);border:1px solid var(--line);border-radius:16px;
+    padding:11px 15px;box-shadow:0 6px 22px rgba(70,58,40,.13);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .bar-in .bcell{flex:1;min-width:0}
+  .bar-in .bcell span{display:block;font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+  .bar-in .bcell strong{display:block;margin-top:2px;font-size:15px;font-weight:800;color:var(--olive);
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-in .sep{width:1px;height:26px;background:var(--line)}
+
+  /* ============ 터치·클릭 기본값 (iOS Safari) ============ */
+  button,select,.tab,.chip,.preset,.cur-toggle,.ci-pick,.ci-del,.cur-mini,.add-row,.copy-btn{
+    cursor:pointer;-webkit-tap-highlight-color:rgba(59,82,73,.10);touch-action:manipulation}
+  button:disabled{cursor:default;opacity:.5}
+  button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #B5835A;outline-offset:2px}
+  .preset{min-height:52px}
+  .chip{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  .add-row{min-height:44px}
+  .seg button{min-height:44px}
+  .seg.sm button{min-height:36px} /* 재료 카드 안의 밀집 편집 영역 */
+  .mat-del{width:44px;height:44px;min-width:44px;min-height:44px;font-size:14px}
+  .copy-btn{min-height:44px}
+
+  /* ============ JS가 막혔을 때만 보이는 안내 ============ */
+  .js-banner{display:flex;gap:9px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;
+    background:#FBF2DF;border:1px solid #E9D3A4;border-radius:14px;color:#8A6520;
+    font-size:12px;line-height:1.6;position:relative;z-index:40}
+  .js-banner .ic{font-size:15px;line-height:1.2;flex:none}
+  .js-banner b{display:block;margin-bottom:1px;font-size:12.5px;font-weight:800}
+  .js-banner span{display:block;font-weight:600;color:#9C7C3C}
+
+  /* ============ 커리큘럼 선택 ============ */
+  .cur-toggle{appearance:none;width:100%;min-height:48px;display:flex;align-items:center;gap:7px;
+    border:1px solid var(--line);background:#FCFAF4;border-radius:14px;padding:11px 14px;
+    font-family:inherit;font-size:13px;font-weight:800;color:var(--olive);text-align:left;transition:.15s}
+  .cur-toggle:active{background:#F5F0E4}
+  .cur-toggle b{font-size:11.5px;font-weight:800;color:var(--tan)}
+  .cur-toggle .arw{margin-left:auto;font-style:normal;font-size:11px;color:var(--faint);transition:transform .18s}
+  .cur-toggle.open{border-color:var(--olive);background:#EEF2EC}
+  .cur-toggle.open .arw{transform:rotate(180deg)}
+  .cur-now{margin:8px 2px 0;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .cur-now.on{color:var(--olive);font-weight:800}
+  .cur-panel{margin-top:10px;padding-top:11px;border-top:1px dashed var(--line-2)}
+  .cur-search{width:100%;min-height:44px;-webkit-appearance:none;appearance:none;font-family:inherit;
+    font-size:16px;font-weight:600;color:var(--ink);background:#FAF7F0;border:1px solid var(--line);
+    border-radius:12px;padding:10px 12px;outline:none}
+  .cur-search:focus{border-color:#C9D6C6;background:#FFFDF9}
+  .cur-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+  .cur-item{position:relative;display:flex}
+  .ci-pick{appearance:none;width:100%;min-height:58px;display:flex;flex-direction:column;justify-content:center;gap:3px;
+    border:1px solid var(--line-2);background:#FCFAF4;border-radius:12px;padding:9px 11px;
+    font-family:inherit;text-align:left;transition:background .15s,border-color .15s,box-shadow .15s}
+  .ci-pick:active{background:#F4EFE3}
+  .ci-n{font-size:12.5px;font-weight:800;color:var(--ink-soft);line-height:1.25;word-break:keep-all;overflow-wrap:break-word}
+  .ci-p{font-size:11.5px;font-weight:800;color:var(--tan);font-variant-numeric:tabular-nums}
+  .cur-item.on .ci-pick{border-color:var(--olive);background:#EEF2EC;box-shadow:inset 0 0 0 1px var(--olive)}
+  .cur-item.on .ci-n{color:var(--olive)}
+  .cur-item.on .ci-p{color:var(--olive-deep)}
+  .ci-del{display:none;position:absolute;top:-7px;right:-7px;z-index:2;width:30px;height:30px;min-width:30px;min-height:30px;
+    border:1px solid #EBBDB2;border-radius:50%;background:#FBEAE5;color:#A24630;font-family:inherit;
+    font-size:11px;line-height:1;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(120,60,40,.15)}
+  .cur-grid.editing .ci-del{display:flex}
+  .cur-empty{margin:10px 0 0;padding:14px 12px;border:1px dashed #DCD2BF;border-radius:12px;
+    font-size:11.5px;color:var(--muted);text-align:center}
+  .cur-acts{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .cur-mini{appearance:none;flex:1 1 auto;min-width:calc(50% - 4px);min-height:44px;border:1px dashed #DCD2BF;background:transparent;
+    color:#8B8274;font-family:inherit;font-size:11.5px;font-weight:800;padding:10px 8px;border-radius:12px}
+  .cur-mini:active{background:#F7F2E8}
+  .cur-mini.on{border-style:solid;border-color:#EBBDB2;color:#A24630;background:#FBEAE5}
+  .cur-form{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#FEFCF7}
+  .cf-t{margin:0 0 6px;font-size:11.5px;font-weight:800;color:var(--olive)}
+  .cf-row{display:flex;align-items:center;gap:10px;padding:5px 0}
+  .cf-l{flex:1;font-size:12px;font-weight:700;color:var(--ink-soft);line-height:1.3}
+  .cf-l small{display:block;margin-top:1px;font-size:10px;font-weight:500;color:var(--muted)}
+  .cf-row .box{width:132px;flex:none;min-height:44px}
+  .cf-row .box input{font-size:16px}
+  .cf-btns{display:flex;gap:7px;margin-top:9px}
+  .cf-save,.cf-cancel{appearance:none;flex:1;min-height:44px;border-radius:12px;font-family:inherit;font-size:12.5px;font-weight:800;padding:11px}
+  .cf-save{border:0;background:var(--olive);color:#FBF8F1}
+  .cf-cancel{border:1px solid var(--line);background:var(--card);color:#8B8274}
+  .cur-err{margin:6px 0 0;font-size:11px;font-weight:700;color:#A24630}
+  .cur-hint{margin:9px 0 0;font-size:10.5px;line-height:1.5;color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- JS가 막힌 미리보기(QuickLook)에서만 보이는 안내. 스크립트가 살아 있으면 바로 숨긴다. -->
+  <div class="js-banner" id="jsBanner" role="status">
+    <span class="ic" aria-hidden="true">⚠️</span>
+    <div>
+      <b>버튼이 안 눌리면 공유(□↑) → ‘Safari로 열기’를 눌러 주세요</b>
+      <span>파일 앱 미리보기에서는 계산기가 동작하지 않아요. 같은 파일을 Safari로 열면 모두 눌러요.</span>
+    </div>
+  </div>
+  <script>document.getElementById('jsBanner').style.display = 'none';</script>
+
+  <header class="hd">
+    <div class="brand">소소리 라탄 스튜디오 · 양산</div>
+    <h1>단가 · 순수익 계산기</h1>
+    <p class="tag">수업료에서 재료비와 수수료를 빼면, 진짜 남는 금액은 얼마일까요.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab on" role="tab" aria-selected="true" data-tab="1">원데이 계산기</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="2">출강 견적</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="3">안내</button>
+  </nav>
+
+  <!-- ============ TAB 1 ============ -->
+  <main id="tab1" role="tabpanel">
+
+    <section class="card">
+      <p class="card-t">수업 프리셋</p>
+      <div class="presets">
+        <button class="preset on" type="button" data-preset="stand">
+          <span class="pn">라탄 단스탠드</span>
+          <span class="pd">6만 원 · 3시간</span>
+        </button>
+        <button class="preset" type="button" data-preset="basket">
+          <span class="pn">차롱바구니</span>
+          <span class="pd">6만 원 · 3시간</span>
+        </button>
+        <button class="preset" type="button" data-preset="custom" style="grid-column:1 / -1">
+          <span class="pn">직접 입력</span>
+          <span class="pd">우리 수업에 맞게 처음부터</span>
+        </button>
+      </div>
+
+      <div class="cur-box">
+        <p class="cur-lb">전체 커리큘럼 <i id="curCount">25개</i> 품목을 고르면 수강료가 채워져요</p>
+
+        <button class="cur-toggle" type="button" id="curToggle" aria-expanded="false" aria-controls="curPanel">
+          <span id="curToggleLab">전체 커리큘럼 보기 / 선택</span>
+          <b id="curToggleN">(25개)</b>
+          <i class="arw" aria-hidden="true">▾</i>
+        </button>
+        <p class="cur-now" id="curNow">아직 수업을 고르지 않았어요</p>
+
+        <div class="cur-panel hide" id="curPanel">
+          <input class="cur-search" id="curSearch" type="search" placeholder="수업 이름으로 찾기 (예: 바구니)" aria-label="커리큘럼 검색">
+
+          <!-- 기본 25개 목록: JS가 읽어서 모델로 쓰는 원본 -->
+          <div class="cur-grid" id="curGrid">
+            <div class="cur-item" data-name="거울 키링" data-fee="20000"><button class="ci-pick" type="button"><span class="ci-n">거울 키링</span><span class="ci-p">20,000원</span></button></div>
+            <div class="cur-item" data-name="스탬프투어" data-fee="20000"><button class="ci-pick" type="button"><span class="ci-n">스탬프투어</span><span class="ci-p">20,000원</span></button></div>
+            <div class="cur-item" data-name="티코스터 or 채반" data-fee="40000"><button class="ci-pick" type="button"><span class="ci-n">티코스터 or 채반</span><span class="ci-p">40,000원</span></button></div>
+            <div class="cur-item" data-name="손거울" data-fee="45000"><button class="ci-pick" type="button"><span class="ci-n">손거울</span><span class="ci-p">45,000원</span></button></div>
+            <div class="cur-item" data-name="도어벨" data-fee="50000"><button class="ci-pick" type="button"><span class="ci-n">도어벨</span><span class="ci-p">50,000원</span></button></div>
+            <div class="cur-item" data-name="라탄 화분커버" data-fee="50000"><button class="ci-pick" type="button"><span class="ci-n">라탄 화분커버</span><span class="ci-p">50,000원</span></button></div>
+            <div class="cur-item" data-name="트레이" data-fee="50000"><button class="ci-pick" type="button"><span class="ci-n">트레이</span><span class="ci-p">50,000원</span></button></div>
+            <div class="cur-item" data-name="바구니 합판" data-fee="50000"><button class="ci-pick" type="button"><span class="ci-n">바구니 합판</span><span class="ci-p">50,000원</span></button></div>
+            <div class="cur-item" data-name="모시 빗자루(액자)" data-fee="55000"><button class="ci-pick" type="button"><span class="ci-n">모시 빗자루(액자)</span><span class="ci-p">55,000원</span></button></div>
+            <div class="cur-item" data-name="모스큐브" data-fee="55000"><button class="ci-pick" type="button"><span class="ci-n">모스큐브</span><span class="ci-p">55,000원</span></button></div>
+            <div class="cur-item" data-name="아크릴 보드판" data-fee="55000"><button class="ci-pick" type="button"><span class="ci-n">아크릴 보드판</span><span class="ci-p">55,000원</span></button></div>
+            <div class="cur-item" data-name="자개 모빌" data-fee="55000"><button class="ci-pick" type="button"><span class="ci-n">자개 모빌</span><span class="ci-p">55,000원</span></button></div>
+            <div class="cur-item" data-name="차롱바구니" data-fee="60000"><button class="ci-pick" type="button"><span class="ci-n">차롱바구니</span><span class="ci-p">60,000원</span></button></div>
+            <div class="cur-item" data-name="단스탠드" data-fee="60000"><button class="ci-pick" type="button"><span class="ci-n">단스탠드</span><span class="ci-p">60,000원</span></button></div>
+            <div class="cur-item" data-name="라탄리스" data-fee="60000"><button class="ci-pick" type="button"><span class="ci-n">라탄리스</span><span class="ci-p">60,000원</span></button></div>
+            <div class="cur-item" data-name="구슬 저금통" data-fee="60000"><button class="ci-pick" type="button"><span class="ci-n">구슬 저금통</span><span class="ci-p">60,000원</span></button></div>
+            <div class="cur-item" data-name="행잉 조명" data-fee="60000"><button class="ci-pick" type="button"><span class="ci-n">행잉 조명</span><span class="ci-p">60,000원</span></button></div>
+            <div class="cur-item" data-name="구슬 바구니" data-fee="60000"><button class="ci-pick" type="button"><span class="ci-n">구슬 바구니</span><span class="ci-p">60,000원</span></button></div>
+            <div class="cur-item" data-name="텀블러백" data-fee="65000"><button class="ci-pick" type="button"><span class="ci-n">텀블러백</span><span class="ci-p">65,000원</span></button></div>
+            <div class="cur-item" data-name="라탄 거울" data-fee="70000"><button class="ci-pick" type="button"><span class="ci-n">라탄 거울</span><span class="ci-p">70,000원</span></button></div>
+            <div class="cur-item" data-name="벽시계" data-fee="70000"><button class="ci-pick" type="button"><span class="ci-n">벽시계</span><span class="ci-p">70,000원</span></button></div>
+            <div class="cur-item" data-name="메모보드판" data-fee="75000"><button class="ci-pick" type="button"><span class="ci-n">메모보드판</span><span class="ci-p">75,000원</span></button></div>
+            <div class="cur-item" data-name="라탄가방" data-fee="80000"><button class="ci-pick" type="button"><span class="ci-n">라탄가방</span><span class="ci-p">80,000원</span></button></div>
+            <div class="cur-item" data-name="우드함" data-fee="85000"><button class="ci-pick" type="button"><span class="ci-n">우드함</span><span class="ci-p">85,000원</span></button></div>
+            <div class="cur-item" data-name="가구 수업" data-fee="90000"><button class="ci-pick" type="button"><span class="ci-n">가구 수업</span><span class="ci-p">90,000원</span></button></div>
+          </div>
+
+          <div class="cur-acts">
+            <button class="cur-mini" type="button" id="curAddToggle">+ 새 커리큘럼 등록</button>
+            <button class="cur-mini" type="button" id="curEdit">목록 편집</button>
+            <button class="cur-mini hide" type="button" id="curRestore">기본 목록 복원</button>
+          </div>
+
+          <form class="cur-form hide" id="curForm" novalidate>
+            <p class="cf-t">새 커리큘럼 등록</p>
+            <label class="cf-row">
+              <span class="cf-l">수업명</span>
+              <span class="box"><input id="cfName" type="text" maxlength="20" placeholder="예: 라탄 트레이" aria-label="새 수업명"></span>
+            </label>
+            <label class="cf-row">
+              <span class="cf-l">수강료</span>
+              <span class="box"><input id="cfFee" type="text" inputmode="numeric" placeholder="0" aria-label="새 수업 수강료"><em>원</em></span>
+            </label>
+            <label class="cf-row">
+              <span class="cf-l">기본 소요시간<small>비우면 지금 시간 그대로</small></span>
+              <span class="box"><input id="cfHours" type="text" inputmode="decimal" placeholder="3" aria-label="새 수업 기본 소요시간"><em>시간</em></span>
+            </label>
+            <p class="cur-err hide" id="curErr"></p>
+            <div class="cf-btns">
+              <button class="cf-save" type="button" id="cfSave">등록</button>
+              <button class="cf-cancel" type="button" id="cfCancel">취소</button>
+            </div>
+          </form>
+
+          <p class="cur-hint">등록한 수업은 이 기기에 저장돼요. 미리보기·시크릿 모드처럼 저장이 막히면 이번 화면에서만 남아요.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <p class="card-t">수강료 · 결제 방식</p>
+
+      <label class="field">
+        <span class="fl">수강료<small id="feeName">1인 기준</small></span>
+        <span class="inp"><input id="fee" type="text" inputmode="numeric" value="60,000"><em>원</em></span>
+      </label>
+
+      <label class="field" style="display:block">
+        <span class="fl" style="display:block;margin-bottom:8px">결제 방식</span>
+        <select id="payMethod">
+          <option value="naver">네이버톡톡 (예약금 2만 계좌이체 + 잔금 카드 1.5%)</option>
+          <option value="card">전액 카드결제 (1.5%)</option>
+          <option value="np">네이버예약 / 네이버페이 (3.5%)</option>
+          <option value="bank">전액 계좌이체 / 현금 (0%)</option>
+          <option value="custom">직접 입력 (%)</option>
+        </select>
+      </label>
+
+      <label class="field" id="depositField">
+        <span class="fl">예약금<small>계좌이체로 받는 금액</small></span>
+        <span class="inp"><input id="deposit" type="text" inputmode="numeric" value="20,000"><em>원</em></span>
+      </label>
+
+      <label class="field hide" id="customRateField">
+        <span class="fl">수수료율<small>수강료 전체에 적용</small></span>
+        <span class="inp"><input id="customRate" type="text" inputmode="decimal" value="3.5"><em>%</em></span>
+      </label>
+
+      <p class="note" id="payNote"></p>
+    </section>
+
+    <section class="card">
+      <p class="card-t">재료 원가 <span class="hint">1인 기준</span></p>
+      <div id="matList"></div>
+      <button class="add-row" type="button" id="addMat">+ 재료 추가</button>
+
+      <label class="field" style="margin-top:6px">
+        <span class="fl">메인 부자재<small>전구·소켓·합판·거울 등</small></span>
+        <span class="inp"><input id="subMat" type="text" inputmode="numeric" value="6,000"><em>원</em></span>
+      </label>
+
+      <label class="field">
+        <span class="fl">기타 부자재·포장·운영비<small>리본·끈·다과·소모품 통합</small></span>
+        <span class="inp"><input id="miscMat" type="text" inputmode="numeric" value="" placeholder="0"><em>원</em></span>
+      </label>
+      <div class="chips" id="miscChips" style="margin-top:0;margin-bottom:4px;justify-content:flex-end">
+        <button class="chip" type="button" data-misc="1000">1,000원</button>
+        <button class="chip" type="button" data-misc="2000">2,000원</button>
+        <button class="chip" type="button" data-misc="3000">3,000원</button>
+      </div>
+
+      <div class="total-line">
+        <span class="k">1인당 재료 원가 (로스 포함)</span>
+        <span class="v" id="matTotal">8,300원</span>
+      </div>
+      <p class="break" id="matBreak"></p>
+      <p class="note">로스율은 자투리·실패분이에요. <b>15%</b>면 재료를 15% 더 넉넉히 잡는다는 뜻입니다. 재료를 한 묶음 사서 몇 개가 나오는지는 <b>‘한 묶음 개수’</b>로 계산하면 됩니다. 리본·끈·다과 같은 잔돈은 기타에 묶어 넣으세요.</p>
+    </section>
+
+    <section class="card">
+      <p class="card-t">시간</p>
+      <label class="field">
+        <span class="fl">총 소요시간<small>수업 + 준비 + 정리 전부</small></span>
+        <span class="inp"><input id="hours" type="text" inputmode="decimal" value="3"><em>시간</em></span>
+      </label>
+    </section>
+
+    <section class="hero">
+      <p class="hero-lb">1인당 진짜 순수익</p>
+      <p class="hero-val" id="rNet">51,100<small>원</small></p>
+      <p class="hero-bd" id="rBd">수강료 60,000원 − 재료 8,300원 − 수수료 600원</p>
+      <div class="hero-rate">
+        <span>내 실제 시급</span>
+        <strong id="rHourly">17,033원</strong>
+      </div>
+    </section>
+
+    <div class="duo">
+      <div class="mini">
+        <span>1인당 재료 원가</span>
+        <strong id="rMat">8,300원</strong>
+        <em>로스 15% 포함</em>
+      </div>
+      <div class="mini">
+        <span>1인당 결제 수수료</span>
+        <strong id="rFee">600원</strong>
+        <em id="rFeeNote">잔금 40,000원 × 1.5%</em>
+      </div>
+    </div>
+
+    <section class="card">
+      <p class="card-t">클래스 전체로 보면 <span class="hint">같은 수업, 인원만 변경</span></p>
+      <label class="field" style="border:0;padding-top:0">
+        <span class="fl">인원<small>한 클래스에 몇 명?</small></span>
+        <span class="inp"><input id="people" type="text" inputmode="numeric" value="2"><em>명</em></span>
+      </label>
+      <input type="range" id="peopleRange" min="1" max="6" step="1" value="2" aria-label="인원">
+      <div class="range-scale"><span>1명</span><span>2명</span><span>3명</span><span>4명</span><span>5명</span><span>6명</span></div>
+
+      <div class="total-line" style="margin-top:14px">
+        <span class="k">클래스 총 순수익</span>
+        <span class="v" id="rTotal">102,200원</span>
+      </div>
+      <div class="pgrid" id="peopleGrid"></div>
+    </section>
+
+  </main>
+
+  <!-- ============ TAB 2 ============ -->
+  <main id="tab2" role="tabpanel" class="hide">
+
+    <section class="card">
+      <p class="card-t">계산 방향</p>
+      <div class="seg" id="modeSeg">
+        <button type="button" data-mode="A" class="on">목표 순수익 → 견적</button>
+        <button type="button" data-mode="B">제시 예산 → 판정</button>
+      </div>
+      <p class="note" id="modeNote">내 손에 남길 금액을 정하면, 기관에 얼마를 불러야 하는지 거꾸로 계산합니다.</p>
+    </section>
+
+    <section class="card" id="cardA">
+      <p class="card-t">목표 순수익</p>
+      <label class="field" style="border:0;padding-top:0">
+        <span class="fl">내 손에 순수하게<small>재료비·이동비·세금 다 빼고</small></span>
+        <span class="inp"><input id="target" type="text" inputmode="numeric" value="250,000"><em>원</em></span>
+      </label>
+      <div class="chips" id="targetChips">
+        <button class="chip" type="button" data-target="200000">20만 원</button>
+        <button class="chip" type="button" data-target="250000">25만 원</button>
+        <button class="chip" type="button" data-target="300000">30만 원</button>
+      </div>
+    </section>
+
+    <section class="card hide" id="cardB">
+      <p class="card-t">기관이 제시한 예산</p>
+      <label class="field" style="border:0;padding-top:0;display:block">
+        <span class="fl" style="display:block;margin-bottom:8px">입력 기준</span>
+        <select id="budgetMode">
+          <option value="total">총 예산으로 입력</option>
+          <option value="per">1인당 단가로 입력</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="fl" id="budgetLabel">총 예산<small>세금 포함, 기관이 주는 금액</small></span>
+        <span class="inp"><input id="budget" type="text" inputmode="numeric" value="400,000"><em>원</em></span>
+      </label>
+    </section>
+
+    <section class="card">
+      <p class="card-t">출강 조건</p>
+
+      <label class="field" style="border:0;padding-top:0">
+        <span class="fl">1인당 재료비</span>
+        <span class="inp"><input id="extMat" type="text" inputmode="numeric" value="8,300"><em>원</em></span>
+      </label>
+      <button class="add-row" type="button" id="loadMat" style="margin-top:-2px">↩ 원데이 탭 재료 원가 불러오기</button>
+
+      <label class="field">
+        <span class="fl">출강 인원</span>
+        <span class="inp"><input id="extPeople" type="text" inputmode="numeric" value="15"><em>명</em></span>
+      </label>
+
+      <label class="field">
+        <span class="fl">이동비 · 주차비<small>왕복 기준, 실비</small></span>
+        <span class="inp"><input id="extTravel" type="text" inputmode="numeric" value="20,000"><em>원</em></span>
+      </label>
+
+      <label class="field">
+        <span class="fl">출강 소요시간<small>이동 제외, 수업+준비</small></span>
+        <span class="inp"><input id="extHours" type="text" inputmode="decimal" value="2"><em>시간</em></span>
+      </label>
+
+      <label class="field" style="display:block">
+        <span class="fl" style="display:block;margin-bottom:8px">세금 방식</span>
+        <select id="taxMode">
+          <option value="none">세금 없음 (면세 / 현금)</option>
+          <option value="withhold">원천징수 3.3% 공제 역산</option>
+          <option value="vat">부가세 10% 별도 청구</option>
+        </select>
+      </label>
+      <p class="note" id="taxNote"></p>
+    </section>
+
+    <!-- 결과 A -->
+    <div id="resA">
+      <section class="hero">
+        <p class="hero-lb">기관에 제안할 총 견적</p>
+        <p class="hero-val" id="aTotal">405,000<small>원</small></p>
+        <p class="hero-bd" id="aBd">1인당 27,000원 × 15명</p>
+        <div class="hero-rate">
+          <span>내 손에 떨어지는 순수익</span>
+          <strong id="aNet">260,500원</strong>
+        </div>
+      </section>
+
+      <div class="duo">
+        <div class="mini">
+          <span>1인당 제안 단가</span>
+          <strong id="aPer">27,000원</strong>
+          <em>1,000원 단위 올림</em>
+        </div>
+        <div class="mini">
+          <span>총 재료비</span>
+          <strong id="aMat">124,500원</strong>
+          <em id="aMatNote">8,300원 × 15명</em>
+        </div>
+      </div>
+
+      <section class="card">
+        <p class="card-t">정산 내역</p>
+        <div class="rows">
+          <div class="row"><span class="k">견적 총액</span><span class="v" id="aRowTotal">405,000원</span></div>
+          <div class="row"><span class="k">− 재료비</span><span class="v" id="aRowMat">124,500원</span></div>
+          <div class="row"><span class="k">− 이동비 · 주차비</span><span class="v" id="aRowTravel">20,000원</span></div>
+          <div class="row" id="aRowTaxWrap"><span class="k">− 원천징수 3.3%</span><span class="v" id="aRowTax">13,365원</span></div>
+          <div class="row hl"><span class="k">내 순수익</span><span class="v" id="aRowNet">260,500원</span></div>
+        </div>
+        <p class="sub-note" id="aNote"></p>
+      </section>
+    </div>
+
+    <!-- 결과 B -->
+    <div id="resB" class="hide">
+      <div class="badge good" id="bBadge">
+        <p class="bt"><span id="bIcon">🟢</span><span id="bTitle">추천! 기준 충족</span></p>
+        <p class="bd" id="bDesc"></p>
+      </div>
+
+      <section class="hero">
+        <p class="hero-lb">내 손에 떨어지는 순수익</p>
+        <p class="hero-val" id="bNet">255,500<small>원</small></p>
+        <p class="hero-bd" id="bBd">예산 400,000원 − 재료 124,500원 − 이동 20,000원</p>
+        <div class="hero-rate">
+          <span>실질 시급</span>
+          <strong id="bHourly">127,750원</strong>
+        </div>
+      </section>
+
+      <section class="card">
+        <p class="card-t">정산 내역</p>
+        <div class="rows">
+          <div class="row"><span class="k">기관 예산</span><span class="v" id="bRowTotal">400,000원</span></div>
+          <div class="row" id="bRowTaxWrap"><span class="k">− 세금</span><span class="v" id="bRowTax">0원</span></div>
+          <div class="row"><span class="k">− 재료비</span><span class="v" id="bRowMat">124,500원</span></div>
+          <div class="row"><span class="k">− 이동비 · 주차비</span><span class="v" id="bRowTravel">20,000원</span></div>
+          <div class="row hl"><span class="k">내 순수익</span><span class="v" id="bRowNet">255,500원</span></div>
+        </div>
+        <p class="sub-note" id="bNote"></p>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- ============ TAB 3 ============ -->
+  <main id="tab3" role="tabpanel" class="hide">
+
+    <section class="card">
+      <p class="card-t">이렇게 쓰면 돼요</p>
+      <div class="rows">
+        <div class="row"><span class="k">원데이 계산기</span><span class="v" style="font-weight:600;color:#6E6A61;font-size:11.5px">재료를 어떻게 세든 순수익과 시급이 나와요</span></div>
+        <div class="row"><span class="k">출강 견적</span><span class="v" style="font-weight:600;color:#6E6A61;font-size:11.5px">받고 싶은 금액 ↔ 기관 예산을 양방향으로</span></div>
+        <div class="row"><span class="k">입력값</span><span class="v" style="font-weight:600;color:#6E6A61;font-size:11.5px">계산 입력값은 화면에만 · 등록한 커리큘럼은 이 기기에 저장</span></div>
+        <div class="row"><span class="k">커리큘럼</span><span class="v" style="font-weight:600;color:#6E6A61;font-size:11.5px">전체 25개에서 고르거나, 새 수업을 직접 등록</span></div>
+      </div>
+      <p class="note">계산 결과는 참고용이에요. 원천징수·부가세 신고는 세무사 상담을 한 번 받아 두시면 안전합니다.</p>
+    </section>
+
+    <section class="card">
+      <p class="card-t">공방 선생님들께 나눌 때</p>
+      <p class="quote" id="shareText">수업료 6만 원, 다 남는 줄 알았어요.
+재료비랑 카드 수수료 빼면 5만 원 조금 넘더라고요.
+
+우리 동네 공방 선생님들도
+이 계산기로 단가부터 다시 잡아보세요.
+
+파일 하나로 열리고, 인터넷 없이도 계산됩니다.
+— 소소리 라탄 스튜디오 (양산)</p>
+      <button class="copy-btn" type="button" id="copyBtn">문구 복사하기</button>
+      <p class="note">이 계산기는 <b>파일 하나</b>로 되어 있어서 카카오톡으로 보내면 그대로 열립니다. 인터넷이 없어도 계산되고, 직접 등록한 커리큘럼은 이 기기에 남아요. 다만 <b>파일 앱 미리보기</b>에서는 버튼이 안 눌리니, 공유(□↑) → <b>Safari로 열기</b>로 열어 주세요.</p>
+    </section>
+
+    <p class="foot">소소리 라탄 스튜디오 · 경남 양산<br>단가·순수익 계산기</p>
+  </main>
+
+</div>
+
+<div class="bar" id="bar">
+  <div class="bar-in">
+    <div class="bcell"><span id="barK1">1인당 순수익</span><strong id="barV1">51,100원</strong></div>
+    <div class="sep"></div>
+    <div class="bcell"><span id="barK2">내 시급</span><strong id="barV2">17,033원</strong></div>
+  </div>
+</div>
+
+<script>
+/* JS가 살아 있으면(사파리·크롬) 맨 위 미리보기 안내는 바로 숨긴다 */
+document.getElementById('jsBanner').style.display = 'none';
+/* ==================== CORE-START ==================== */
+var CALC = {
+  /* 방식 A: 무게·수량 기준 */
+  rowCostWeight: function (price, bundleQty, use, lossPct) {
+    var p = +price || 0, q = +bundleQty || 0, u = +use || 0, l = +lossPct || 0;
+    if (!(q > 0)) return 0;
+    return (p / q) * u * (1 + l / 100);
+  },
+  /* 방식 B: 한 묶음으로 몇 개 만드는지 */
+  rowCostBundle: function (price, perBundle, lossPct) {
+    var p = +price || 0, n = +perBundle || 0, l = +lossPct || 0;
+    if (!(n > 0)) return 0;
+    return (p / n) * (1 + l / 100);
+  },
+  cardCharge: function (fee, method, deposit, customRate) {
+    var f = +fee || 0;
+    if (method === 'naver') {
+      var dep = Math.min(Math.max(+deposit || 0, 0), f);
+      return (f - dep) * 0.015;
+    }
+    if (method === 'card') return f * 0.015;
+    if (method === 'np') return f * 0.035;
+    if (method === 'custom') return f * ((+customRate || 0) / 100);
+    return 0;
+  },
+  oneDay: function (fee, materialTotal, charge, hours) {
+    var f = +fee || 0, m = +materialTotal || 0, c = +charge || 0, h = +hours || 0;
+    var net = f - m - c;
+    return { net: net, hourly: h > 0 ? net / h : 0 };
+  },
+  needFor: function (target, matTotal, travel, taxMode) {
+    var need = (+target || 0) + (+matTotal || 0) + (+travel || 0);
+    if (taxMode === 'withhold') return need / 0.967;
+    if (taxMode === 'vat') return need * 1.1;
+    return need;
+  },
+  split: function (total, taxMode) {
+    if (taxMode === 'withhold') return { supply: total, tax: total * 0.033 };
+    if (taxMode === 'vat') return { supply: total / 1.1, tax: total - total / 1.1 };
+    return { supply: total, tax: 0 };
+  },
+  /* 모드 A: 목표 순수익 → 견적 */
+  extQuote: function (o) {
+    var people = Math.max(1, Math.round(+o.people || 1));
+    var matEach = +o.matEach || 0;
+    var travel = +o.travel || 0;
+    var target = +o.target || 0;
+    var mat = matEach * people;
+    var grossNeeded = CALC.needFor(target, mat, travel, o.taxMode);
+    var perPerson = grossNeeded > 0 ? Math.ceil(grossNeeded / people / 1000) * 1000 : 0;
+    var total = perPerson * people;
+    var s = CALC.split(total, o.taxMode);
+    var net;
+    if (o.taxMode === 'vat') net = s.supply - mat - travel;
+    else net = total - s.tax - mat - travel;
+    return {
+      people: people, matEach: matEach, mat: mat, travel: travel, target: target,
+      grossNeeded: grossNeeded, perPerson: perPerson, total: total,
+      supply: s.supply, tax: s.tax, net: net, spread: net - target
+    };
+  },
+  /* 모드 B: 제시 예산 → 순수익 */
+  extBudget: function (o) {
+    var people = Math.max(1, Math.round(+o.people || 1));
+    var matEach = +o.matEach || 0;
+    var travel = +o.travel || 0;
+    var input = +o.input || 0;
+    var total = o.perPersonMode ? input * people : input;
+    var mat = matEach * people;
+    var s = CALC.split(total, o.taxMode);
+    var net;
+    if (o.taxMode === 'vat') net = s.supply - mat - travel;
+    else net = total - s.tax - mat - travel;
+    return {
+      people: people, matEach: matEach, mat: mat, travel: travel, input: input,
+      total: total, supply: s.supply, tax: s.tax, net: net,
+      perPerson: total / people, hourly: 0
+    };
+  },
+  /* 판정 배지: 2시간 기준 20~30만 원 */
+  judge: function (net) {
+    var n = +net || 0;
+    if (n >= 250000) return { cls: 'good', icon: '🟢', title: '추천! 기준 충족' };
+    if (n >= 200000) return { cls: 'soso', icon: '🟡', title: '조금 빠듯해요' };
+    return { cls: 'bad', icon: '🔴', title: '20만 원 미만 — 단가/재료 조정 필요' };
+  }
+};
+/* ==================== CORE-END ==================== */
+
+/* ---------- DOM helper ---------- */
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var NF = new Intl.NumberFormat('ko-KR');
+
+function fmt(n) { return NF.format(Math.round(+n || 0)); }
+function won(n) {
+  var v = Math.round(+n || 0);
+  return (v < 0 ? '-' : '') + NF.format(Math.abs(v)) + '원';
+}
+function toNum(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  var s = String(v == null ? '' : v).replace(/[^0-9.\-]/g, '');
+  var f = parseFloat(s);
+  return isFinite(f) ? f : 0;
+}
+function setMoney(el, v) {
+  var n = Math.round(+v || 0);
+  el.value = n > 0 ? NF.format(n) : '';
+}
+
+/* 달러/원 콤마 입력 */
+function bindMoney(el) {
+  el.addEventListener('input', function () {
+    var raw = el.value;
+    var caret = el.selectionStart == null ? raw.length : el.selectionStart;
+    var digitsBefore = raw.slice(0, caret).replace(/[^0-9]/g, '').length;
+    var digits = raw.replace(/[^0-9]/g, '').slice(0, 12);
+    if (digits) digits = String(parseInt(digits, 10));
+    if (!digits || digits === '0') { el.value = digits === '0' ? '0' : ''; return; }
+    el.value = NF.format(parseInt(digits, 10));
+    var pos = 0, count = 0, s = el.value;
+    if (digitsBefore <= 0) { pos = 0; }
+    else {
+      for (var i = 0; i < s.length; i++) {
+        if (/[0-9]/.test(s[i])) count++;
+        if (count >= digitsBefore) { pos = i + 1; break; }
+      }
+      if (count < digitsBefore) pos = s.length;
+    }
+    try { el.setSelectionRange(pos, pos); } catch (e) {}
+  });
+}
+function bindDecimal(el) {
+  el.addEventListener('input', function () {
+    var v = el.value.replace(/[^0-9.]/g, '');
+    var i = v.indexOf('.');
+    if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/\./g, '');
+    el.value = v;
+  });
+}
+
+/* ---------- presets ---------- */
+var PRESETS = {
+  stand: {
+    fee: 60000,
+    sub: 6000,
+    hours: 3,
+    misc: 0,
+    curName: '단스탠드',
+    mats: [{ mode: 'a', name: '환심 500g', price: 20000, qty: 500, unit: 'g', use: 50, loss: 15, per: 10 }]
+  },
+  basket: {
+    fee: 60000,
+    sub: 3000,
+    hours: 3,
+    misc: 0,
+    curName: '차롱바구니',
+    mats: [{ mode: 'a', name: '환심·평심 500g', price: 20000, qty: 500, unit: 'g', use: 80, loss: 15, per: 8 }]
+  },
+  custom: { fee: 0, sub: 0, hours: 3, misc: 0, curName: '', mats: [{ mode: 'a', name: '', price: 0, qty: 0, unit: 'g', use: 0, loss: 15, per: 0 }] }
+};
+
+/* ---------- 커리큘럼 목록 (기본 25 + 직접 등록) ---------- */
+var CUR_KEY = 'sosori.curriculum.v1';
+var CUR_BASE = [];      /* 화면에 적힌 기본 25개를 읽어 둔 것 */
+var CUR_CUSTOM = [];    /* 사용자가 등록한 수업 */
+var CUR_DELETED = [];   /* 사용자가 감춘 기본 수업 이름 */
+var CUR_SELECTED = '';  /* 지금 고른 수업 이름 */
+var CUR_EDIT = false;   /* 목록 편집 모드 */
+
+/* localStorage는 미리보기·시크릿 모드에서 접근 자체가 예외를 내기도 한다 */
+function storeOK() {
+  try {
+    if (typeof localStorage === 'undefined' || !localStorage) return null;
+    return localStorage;
+  } catch (e) { return null; }
+}
+function saveCurriculum() {
+  var s = storeOK();
+  if (!s) return false;              /* 저장이 막혀도 이번 화면 목록에는 남는다 */
+  try {
+    s.setItem(CUR_KEY, JSON.stringify({ custom: CUR_CUSTOM, deleted: CUR_DELETED }));
+    return true;
+  } catch (e) { return false; }
+}
+function loadCurriculum() {
+  CUR_CUSTOM = []; CUR_DELETED = [];
+  var s = storeOK();
+  if (!s) return;
+  try {
+    var raw = s.getItem(CUR_KEY);
+    if (!raw) return;
+    var o = JSON.parse(raw) || {};
+    (o.custom || []).forEach(function (it) {
+      var n = String((it && it.name) || '').slice(0, 20);
+      var f = Math.round(+((it && it.fee) || 0));
+      var h = +((it && it.hours) || 0);
+      if (n && f > 0) CUR_CUSTOM.push({ name: n, fee: f, hours: h > 0 ? h : 0, custom: true });
+    });
+    CUR_DELETED = (o.deleted || []).map(String);
+  } catch (e) { CUR_CUSTOM = []; CUR_DELETED = []; }
+}
+function captureBase() {
+  if (CUR_BASE.length) return;
+  $$('#curGrid .cur-item').forEach(function (el) {
+    var n = el.getAttribute('data-name') || '';
+    var f = +el.getAttribute('data-fee') || 0;
+    if (n && f > 0) CUR_BASE.push({ name: n, fee: f, hours: 0 });
+  });
+}
+function baseItems() {
+  var names = CUR_CUSTOM.map(function (x) { return x.name; });
+  /* 직접 등록한 이름과 겹치면 기본 항목은 빼고 등록본을 쓴다 (중복 방지) */
+  return CUR_BASE.filter(function (it) {
+    return CUR_DELETED.indexOf(it.name) < 0 && names.indexOf(it.name) < 0;
+  });
+}
+function allItems() { return baseItems().concat(CUR_CUSTOM); }
+function findItem(name) {
+  var arr = allItems();
+  for (var i = 0; i < arr.length; i++) if (arr[i].name === name) return arr[i];
+  return null;
+}
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function renderCurriculum() {
+  captureBase();
+  var q = String($('#curSearch').value || '').trim().toLowerCase();
+  var items = allItems().filter(function (it) {
+    return !q || it.name.toLowerCase().indexOf(q) >= 0;
+  });
+  var html = '';
+  items.forEach(function (it) {
+    var on = it.name === CUR_SELECTED;
+    html += '<div class="cur-item' + (on ? ' on' : '') + '" data-name="' + esc(it.name) + '" data-fee="' + it.fee + '">' +
+      '<button class="ci-pick" type="button" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="ci-n">' + esc(it.name) + '</span>' +
+        '<span class="ci-p">' + fmt(it.fee) + '원' + (it.hours > 0 ? ' · ' + it.hours + '시간' : '') + '</span>' +
+      '</button>' +
+      '<button class="ci-del" type="button" data-name="' + esc(it.name) + '" aria-label="' + esc(it.name) + ' 삭제">✕</button>' +
+    '</div>';
+  });
+  if (!items.length) {
+    html = '<p class="cur-empty">' + (q ? '‘' + esc(q) + '’와 맞는 수업이 없어요.' : '목록이 비었어요. 아래에서 새로 등록해 주세요.') + '</p>';
+  }
+  $('#curGrid').innerHTML = html;
+  $('#curGrid').classList.toggle('editing', CUR_EDIT);
+  var total = allItems().length;
+  $('#curCount').textContent = total + '개';
+  $('#curToggleN').textContent = '(' + total + '개)';
+  var sel = CUR_SELECTED ? findItem(CUR_SELECTED) : null;
+  $('#curNow').textContent = sel ? '지금 선택 · ' + sel.name + ' ' + won(sel.fee) : '아직 수업을 고르지 않았어요';
+  $('#curNow').classList.toggle('on', !!sel);
+  $('#curRestore').classList.toggle('hide', !(CUR_DELETED.length || CUR_CUSTOM.length));
+}
+
+function updateFeeName() {
+  var it = CUR_SELECTED ? findItem(CUR_SELECTED) : null;
+  if (!it) CUR_SELECTED = '';
+  $('#feeName').textContent = it ? it.name + ' · 1인 기준' : '1인 기준';
+}
+
+function setCurPanel(open) {
+  $('#curPanel').classList.toggle('hide', !open);
+  $('#curToggle').classList.toggle('open', !!open);
+  $('#curToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+  $('#curToggleLab').textContent = open ? '전체 커리큘럼 접기' : '전체 커리큘럼 보기 / 선택';
+  if (open) renderCurriculum();
+}
+
+function selectCurriculum(name, keepOpen) {
+  var it = findItem(name);
+  if (!it) return;
+  CUR_SELECTED = it.name;
+  setMoney($('#fee'), it.fee);
+  if (it.hours > 0) $('#hours').value = String(it.hours);
+  var active = $('.preset.on');
+  var activeName = (active && PRESETS[active.dataset.preset]) ? PRESETS[active.dataset.preset].curName : '';
+  if (activeName !== it.name) $$('.preset').forEach(function (b) { b.classList.remove('on'); });
+  updateFeeName();
+  renderCurriculum();
+  if (!keepOpen) setCurPanel(false);   /* 고르고 나면 목록은 접어서 화면을 아낀다 */
+  render();
+}
+
+function showCurErr(msg) {
+  $('#curErr').textContent = msg;
+  $('#curErr').classList.remove('hide');
+}
+function closeCurForm() {
+  $('#curForm').classList.add('hide');
+  $('#curAddToggle').classList.remove('on');
+  $('#curErr').classList.add('hide');
+  $('#cfName').value = '';
+  $('#cfFee').value = '';
+  $('#cfHours').value = '';
+}
+function addCurriculum() {
+  var name = String($('#cfName').value || '').trim().slice(0, 20);
+  var fee = Math.round(toNum($('#cfFee').value));
+  var hours = toNum($('#cfHours').value);
+  if (!name) { showCurErr('수업 이름을 적어 주세요.'); return false; }
+  if (!(fee > 0)) { showCurErr('수강료를 숫자로 적어 주세요.'); return false; }
+  if (findItem(name)) { showCurErr('같은 이름의 수업이 이미 있어요.'); return false; }
+  CUR_CUSTOM.push({ name: name, fee: fee, hours: hours > 0 ? hours : 0, custom: true });
+  saveCurriculum();
+  closeCurForm();
+  if ($('#curSearch').value) $('#curSearch').value = '';
+  selectCurriculum(name);
+  return true;
+}
+function deleteCurriculum(name) {
+  var it = findItem(name);
+  if (!it) return;
+  var msg = it.custom
+    ? '‘' + name + '’ 수업을 목록에서 지울까요? 되돌릴 수 없어요.'
+    : '‘' + name + '’ 수업을 목록에서 숨길까요? 아래 ‘기본 목록 복원’으로 되살릴 수 있어요.';
+  if (typeof confirm === 'function' && !confirm(msg)) return;
+  if (it.custom) {
+    CUR_CUSTOM = CUR_CUSTOM.filter(function (x) { return x.name !== name; });
+  } else if (CUR_DELETED.indexOf(name) < 0) {
+    CUR_DELETED.push(name);
+  }
+  if (CUR_SELECTED === name) { CUR_SELECTED = ''; updateFeeName(); }
+  saveCurriculum();
+  renderCurriculum();
+  render();
+}
+
+$('#curToggle').addEventListener('click', function () {
+  setCurPanel($('#curPanel').classList.contains('hide'));
+});
+
+$('#curSearch').addEventListener('input', function () { renderCurriculum(); });
+$('#curSearch').addEventListener('search', function () { renderCurriculum(); });
+
+/* 목록은 한 곳에서 위임 받아 처리 → 개별 버튼에 리스너를 수십 개 붙이지 않는다 */
+$('#curGrid').addEventListener('click', function (e) {
+  var t = e.target;
+  var del = (t && t.closest) ? t.closest('.ci-del') : null;
+  if (del) { deleteCurriculum(del.getAttribute('data-name')); return; }
+  var pick = (t && t.closest) ? t.closest('.ci-pick') : null;
+  if (!pick) return;
+  var wrap = pick.closest('.cur-item');
+  if (wrap) selectCurriculum(wrap.getAttribute('data-name'));
+});
+
+$('#curAddToggle').addEventListener('click', function () {
+  var opening = $('#curForm').classList.contains('hide');
+  $('#curForm').classList.toggle('hide', !opening);
+  $('#curAddToggle').classList.toggle('on', opening);
+  $('#curErr').classList.add('hide');
+  if (opening) { try { $('#cfName').focus(); } catch (e) {} }
+});
+$('#cfCancel').addEventListener('click', closeCurForm);
+$('#cfSave').addEventListener('click', addCurriculum);
+$('#curForm').addEventListener('submit', function (e) {
+  if (e && e.preventDefault) e.preventDefault();
+  addCurriculum();
+  return false;
+});
+$('#curEdit').addEventListener('click', function () {
+  CUR_EDIT = !CUR_EDIT;
+  $('#curEdit').classList.toggle('on', CUR_EDIT);
+  $('#curEdit').textContent = CUR_EDIT ? '편집 끝내기' : '목록 편집';
+  renderCurriculum();
+});
+$('#curRestore').addEventListener('click', function () {
+  CUR_DELETED = [];
+  saveCurriculum();
+  renderCurriculum();
+});
+
+var matList = $('#matList');
+
+function rowHTML() {
+  return '' +
+    '<div class="mat-hd">' +
+      '<input class="m-name" type="text" maxlength="26" placeholder="재료명 (예: 환심 500g)" aria-label="재료명">' +
+      '<button class="mat-del" type="button" aria-label="재료 삭제">✕</button>' +
+    '</div>' +
+    '<div class="mat-mode">' +
+      '<div class="seg sm">' +
+        '<button type="button" data-mode="a" class="on">무게·수량</button>' +
+        '<button type="button" data-mode="b">한 묶음 개수</button>' +
+      '</div>' +
+      '<span class="m-sum">1인당 0원</span>' +
+    '</div>' +
+    '<div class="mat-grid mode-a">' +
+      '<label class="mf"><span class="lb">구매가격</span><span class="box"><input class="a-price" type="text" inputmode="numeric" aria-label="구매가격"><em>원</em></span></label>' +
+      '<label class="mf"><span class="lb">구매량</span><span class="box"><input class="a-qty" type="text" inputmode="decimal" aria-label="구매량"><select class="a-unit" aria-label="단위"><option value="g">g</option><option value="개">개</option></select></span></label>' +
+      '<label class="mf"><span class="lb">1인 사용량</span><span class="box"><input class="a-use" type="text" inputmode="decimal" aria-label="사용량"><em class="unit-echo">g</em></span></label>' +
+      '<label class="mf"><span class="lb">로스율</span><span class="box"><input class="a-loss" type="text" inputmode="decimal" aria-label="로스율"><em>%</em></span></label>' +
+    '</div>' +
+    '<div class="mat-grid mode-b hide">' +
+      '<label class="mf"><span class="lb">한 묶음 가격</span><span class="box"><input class="b-price" type="text" inputmode="numeric" aria-label="한 묶음 가격"><em>원</em></span></label>' +
+      '<label class="mf"><span class="lb">한 묶음으로</span><span class="box"><input class="b-per" type="text" inputmode="decimal" aria-label="한 묶음당 작품 수"><em>개</em></span></label>' +
+      '<label class="mf"><span class="lb">로스율</span><span class="box"><input class="b-loss" type="text" inputmode="decimal" aria-label="로스율"><em>%</em></span></label>' +
+    '</div>';
+}
+
+function addRow(data) {
+  var d = data || {};
+  var row = document.createElement('div');
+  row.className = 'mat';
+  row.dataset.mode = d.mode === 'b' ? 'b' : 'a';
+  row.innerHTML = rowHTML();
+  row.querySelector('.m-name').value = d.name || '';
+  setMoney(row.querySelector('.a-price'), d.price);
+  setMoney(row.querySelector('.b-price'), d.price);
+  row.querySelector('.a-qty').value = d.qty ? String(d.qty) : '';
+  row.querySelector('.a-unit').value = d.unit === '개' ? '개' : 'g';
+  row.querySelector('.a-use').value = d.use ? String(d.use) : '';
+  row.querySelector('.a-loss').value = (d.loss === 0 || d.loss) ? String(d.loss) : '';
+  row.querySelector('.b-per').value = d.per ? String(d.per) : '';
+  row.querySelector('.b-loss').value = (d.loss === 0 || d.loss) ? String(d.loss) : '';
+  row.querySelector('.unit-echo').textContent = d.unit === '개' ? '개' : 'g';
+  bindMoney(row.querySelector('.a-price'));
+  bindMoney(row.querySelector('.b-price'));
+  bindDecimal(row.querySelector('.a-qty'));
+  bindDecimal(row.querySelector('.a-use'));
+  bindDecimal(row.querySelector('.a-loss'));
+  bindDecimal(row.querySelector('.b-per'));
+  bindDecimal(row.querySelector('.b-loss'));
+  matList.appendChild(row);
+  setRowMode(row, row.dataset.mode, true);
+  return row;
+}
+
+function setRowMode(row, mode, silent) {
+  row.dataset.mode = mode;
+  $$('.mat-mode button', row).forEach(function (b) {
+    b.classList.toggle('on', b.dataset.mode === mode);
+  });
+  row.querySelector('.mode-a').classList.toggle('hide', mode !== 'a');
+  row.querySelector('.mode-b').classList.toggle('hide', mode !== 'b');
+  var a = row.querySelector('.a-price'), b = row.querySelector('.b-price');
+  if (!silent) {
+    if (mode === 'b' && !b.value && a.value) b.value = a.value;
+    if (mode === 'a' && !a.value && b.value) a.value = b.value;
+  }
+}
+
+matList.addEventListener('click', function (e) {
+  var del = e.target.closest ? e.target.closest('.mat-del') : null;
+  if (del) {
+    var row = del.closest('.mat');
+    row.parentNode.removeChild(row);
+    if (!matList.children.length) addRow(PRESETS.custom.mats[0]);
+    render();
+    return;
+  }
+  var mb = e.target.closest ? e.target.closest('.mat-mode button') : null;
+  if (mb) {
+    setRowMode(mb.closest('.mat'), mb.dataset.mode);
+    render();
+  }
+});
+
+matList.addEventListener('input', function (e) {
+  if (e.target.classList.contains('a-unit')) return;
+  if (e.target.closest('.mat')) render();
+});
+matList.addEventListener('change', function (e) {
+  if (e.target.classList.contains('a-unit')) {
+    var row = e.target.closest('.mat');
+    row.querySelector('.unit-echo').textContent = e.target.value;
+    render();
+  }
+});
+
+$('#addMat').addEventListener('click', function () {
+  var last = matList.querySelector('.mat:last-child');
+  var mode = last ? last.dataset.mode : 'a';
+  var los = last ? toNum((mode === 'a' ? last.querySelector('.a-loss') : last.querySelector('.b-loss')).value) : 15;
+  addRow({ mode: mode, loss: los });
+  render();
+});
+
+/* ---------- presets wiring ---------- */
+var presetBtns = $$('.preset');
+presetBtns.forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    presetBtns.forEach(function (b) { b.classList.toggle('on', b === btn); });
+    var p = PRESETS[btn.dataset.preset];
+    setMoney($('#fee'), p.fee);
+    setMoney($('#subMat'), p.sub);
+    setMoney($('#miscMat'), p.misc || 0);
+    $('#hours').value = String(p.hours);
+    CUR_SELECTED = (p.curName && findItem(p.curName)) ? p.curName : '';
+    updateFeeName();
+    renderCurriculum();
+    matList.innerHTML = '';
+    p.mats.forEach(function (m) { addRow(m); });
+    render();
+  });
+});
+
+/* ---------- bind main inputs ---------- */
+['#fee', '#deposit', '#subMat', '#miscMat', '#target', '#extMat', '#extTravel', '#budget'].forEach(function (s) {
+  bindMoney($(s));
+});
+['#customRate', '#hours', '#extPeople', '#extHours', '#people', '#cfHours'].forEach(function (s) {
+  bindDecimal($(s));
+});
+bindMoney($('#cfFee'));
+
+$('#payMethod').addEventListener('change', function () {
+  var m = $('#payMethod').value;
+  $('#depositField').classList.toggle('hide', m !== 'naver');
+  $('#customRateField').classList.toggle('hide', m !== 'custom');
+  render();
+});
+$('#taxMode').addEventListener('change', render);
+$('#budgetMode').addEventListener('change', function () {
+  var per = $('#budgetMode').value === 'per';
+  $('#budgetLabel').innerHTML = per
+    ? '1인당 단가<small>세금 포함, 인원수와 곱합니다</small>'
+    : '총 예산<small>세금 포함, 기관이 주는 금액</small>';
+  render();
+});
+
+$('#targetChips').addEventListener('click', function (e) {
+  var c = e.target.closest('.chip');
+  if (!c) return;
+  setMoney($('#target'), +c.dataset.target);
+  render();
+});
+
+$('#miscChips').addEventListener('click', function (e) {
+  var c = e.target.closest('.chip');
+  if (!c) return;
+  setMoney($('#miscMat'), +c.dataset.misc);
+  render();
+});
+
+$('#modeSeg').addEventListener('click', function (e) {
+  var b = e.target.closest('button');
+  if (!b) return;
+  var mode = b.dataset.mode;
+  $$('#modeSeg button').forEach(function (x) { x.classList.toggle('on', x === b); });
+  $('#cardA').classList.toggle('hide', mode !== 'A');
+  $('#cardB').classList.toggle('hide', mode !== 'B');
+  $('#resA').classList.toggle('hide', mode !== 'A');
+  $('#resB').classList.toggle('hide', mode !== 'B');
+  $('#modeNote').textContent = mode === 'A'
+    ? '내 손에 남길 금액을 정하면, 기관에 얼마를 불러야 하는지 거꾸로 계산합니다.'
+    : '기관이 부르는 금액을 넣으면, 재료비·이동비·세금을 뺀 진짜 순수익과 판정을 보여줍니다.';
+  render();
+});
+
+$('#loadMat').addEventListener('click', function () {
+  var d = calcOneDay();
+  setMoney($('#extMat'), Math.round(d.matTotal));
+  render();
+});
+
+$('#peopleRange').addEventListener('input', function () {
+  $('#people').value = $('#peopleRange').value;
+  render();
+});
+$('#people').addEventListener('input', function () {
+  var raw = $('#people').value.replace(/[^0-9]/g, '');
+  var v = Math.min(6, Math.max(1, Math.round(parseInt(raw || '1', 10))));
+  if (raw !== String(v)) $('#people').value = String(v);
+  $('#peopleRange').value = v;
+  render();
+});
+
+/* 어떤 입력이든 즉시 다시 계산 */
+['#tab1', '#tab2'].forEach(function (sel) {
+  $(sel).addEventListener('input', function (e) {
+    if (e.target.id === 'people' || e.target.id === 'peopleRange') return;
+    if (e.target.id === 'fee') {
+      var selIt = CUR_SELECTED ? findItem(CUR_SELECTED) : null;
+      if (selIt && selIt.fee !== toNum($('#fee').value)) {
+        CUR_SELECTED = '';
+        updateFeeName();
+        renderCurriculum();
+      }
+    }
+    render();
+  });
+  $(sel).addEventListener('change', function (e) {
+    if (e.target.classList.contains('a-unit')) return;
+    render();
+  });
+});
+
+/* bottom bar visibility per tab */
+var curTab = '1';
+function switchTab(t) {
+  curTab = t;
+  ['1', '2', '3'].forEach(function (i) {
+    $('#tab' + i).classList.toggle('hide', i !== t);
+  });
+  $$('.tab').forEach(function (b) {
+    var on = b.dataset.tab === t;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  $('#bar').classList.toggle('hide', t === '3');
+  render();
+}
+$$('.tab').forEach(function (b) {
+  b.addEventListener('click', function () { switchTab(b.dataset.tab); });
+});
+
+/* ---------- read + compute ---------- */
+function readRow(row) {
+  var mode = row.dataset.mode;
+  var cost;
+  if (mode === 'a') {
+    cost = CALC.rowCostWeight(
+      toNum(row.querySelector('.a-price').value),
+      toNum(row.querySelector('.a-qty').value),
+      toNum(row.querySelector('.a-use').value),
+      toNum(row.querySelector('.a-loss').value)
+    );
+  } else {
+    cost = CALC.rowCostBundle(
+      toNum(row.querySelector('.b-price').value),
+      toNum(row.querySelector('.b-per').value),
+      toNum(row.querySelector('.b-loss').value)
+    );
+  }
+  row.querySelector('.m-sum').textContent = '1인당 ' + won(cost);
+  return cost;
+}
+
+function calcOneDay() {
+  var fee = toNum($('#fee').value);
+  var matMain = 0;
+  $$('#matList .mat').forEach(function (r) { matMain += readRow(r); });
+  var sub = toNum($('#subMat').value);
+  var misc = toNum($('#miscMat').value);
+  var matTotal = matMain + sub + misc;
+  var method = $('#payMethod').value;
+  var deposit = toNum($('#deposit').value);
+  var charge = CALC.cardCharge(fee, method, deposit, toNum($('#customRate').value));
+  var hours = toNum($('#hours').value);
+  var d = CALC.oneDay(fee, matTotal, charge, hours);
+  return {
+    fee: fee, matMain: matMain, sub: sub, misc: misc, matTotal: matTotal,
+    charge: charge, method: method, deposit: deposit,
+    hours: hours, net: d.net, hourly: d.hourly
+  };
+}
+
+function payNoteText(d) {
+  if (d.method === 'naver') {
+    var dep = Math.min(Math.max(d.deposit, 0), d.fee);
+    var bal = Math.max(0, d.fee - dep);
+    return '예약금 ' + fmt(dep) + '원은 계좌이체(수수료 0), 잔금 ' + fmt(bal) + '원에만 카드 1.5%가 붙어요. 실제 수수료 <b>' + fmt(d.charge) + '원</b>.';
+  }
+  if (d.method === 'card') return '수강료 전액에 1.5% — 실제 수수료 <b>' + fmt(d.charge) + '원</b>.';
+  if (d.method === 'np') return '네이버예약·네이버페이 정산 수수료 3.5% — 실제 수수료 <b>' + fmt(d.charge) + '원</b>.';
+  if (d.method === 'bank') return '계좌이체·현금은 결제 수수료가 없어요.';
+  return '직접 입력한 수수료율을 수강료 전체에 적용합니다 — 실제 수수료 <b>' + fmt(d.charge) + '원</b>.';
+}
+
+function taxNoteText(mode) {
+  if (mode === 'withhold') return '기관이 지급액에서 3.3%(소득세 3% + 지방소득세 0.3%)를 떼고 줍니다. 그래서 <b>세전 견적을 더 크게</b> 불러야 해요. 떼인 세금은 다음해 종합소득세 신고 때 정산됩니다.';
+  if (mode === 'vat') return '공급가액에 부가세 10%를 더해 청구합니다. 재료 살 때 낸 매입 부가세 환급은 계산에 넣지 않았어요(보수적).';
+  return '면세 사업자이거나 현금으로 받는 경우예요. 견적 = 내가 받는 금액입니다.';
+}
+
+/* ---------- render ---------- */
+function render() {
+  var barLabel1 = '1인당 순수익', barValue1 = '', barLabel2 = '내 시급', barValue2 = '';
+
+  /* ---- tab 1 ---- */
+  var d = calcOneDay();
+  $('#rNet').innerHTML = fmt(d.net) + '<small>원</small>';
+  $('#rBd').textContent = '수강료 ' + fmt(d.fee) + '원 − 재료 ' + fmt(d.matTotal) + '원 − 수수료 ' + fmt(d.charge) + '원';
+  $('#rHourly').textContent = d.hours > 0 ? won(d.hourly) : '시간을 입력하세요';
+  $('#rMat').textContent = won(d.matTotal);
+  $('#rFee').textContent = won(d.charge);
+  $('#matTotal').textContent = won(d.matTotal);
+  $('#matBreak').textContent = '주재료 ' + fmt(d.matMain) + ' + 메인 부자재 ' + fmt(d.sub) + ' + 기타 ' + fmt(d.misc);
+  $$('#miscChips .chip').forEach(function (c) {
+    c.classList.toggle('on', toNum(c.dataset.misc) === toNum($('#miscMat').value));
+  });
+  $('#payNote').innerHTML = payNoteText(d);
+
+  var feeNote;
+  if (d.method === 'naver') {
+    var bal = Math.max(0, d.fee - Math.min(Math.max(d.deposit, 0), d.fee));
+    feeNote = '잔금 ' + fmt(bal) + '원 × 1.5%';
+  } else if (d.method === 'card') feeNote = '수강료 전액 × 1.5%';
+  else if (d.method === 'np') feeNote = '수강료 전액 × 3.5%';
+  else if (d.method === 'bank') feeNote = '수수료 없음';
+  else feeNote = '수강료 전액 × ' + toNum($('#customRate').value) + '%';
+  $('#rFeeNote').textContent = feeNote;
+
+  var people = Math.min(6, Math.max(1, Math.round(toNum($('#people').value) || 1)));
+  var total = d.net * people;
+  $('#rTotal').textContent = won(total);
+
+  var pg = '';
+  for (var i = 1; i <= 6; i++) {
+    pg += '<div class="pg' + (i === people ? ' on' : '') + '"><span>' + i + '명</span><b>' + fmt(d.net * i) + '</b></div>';
+  }
+  $('#peopleGrid').innerHTML = pg;
+
+  /* ---- tab 2 ---- */
+  var mode = $('#modeSeg button.on') ? $('#modeSeg button.on').dataset.mode : 'A';
+  var taxMode = $('#taxMode').value;
+  $('#taxNote').innerHTML = taxNoteText(taxMode);
+  var extPeople = Math.max(1, Math.round(toNum($('#extPeople').value) || 1));
+  var extMat = toNum($('#extMat').value);
+  var travel = toNum($('#extTravel').value);
+  var extHours = toNum($('#extHours').value);
+
+  if (mode === 'A') {
+    var target = toNum($('#target').value);
+    var a = CALC.extQuote({ target: target, matEach: extMat, people: extPeople, travel: travel, taxMode: taxMode });
+    $('#aTotal').innerHTML = fmt(a.total) + '<small>원</small>';
+    $('#aBd').textContent = '1인당 ' + fmt(a.perPerson) + '원 × ' + a.people + '명';
+    $('#aNet').textContent = won(a.net);
+    $('#aPer').textContent = won(a.perPerson);
+    $('#aMat').textContent = won(a.mat);
+    $('#aMatNote').textContent = fmt(extMat) + '원 × ' + a.people + '명';
+
+    $('#aRowTotal').textContent = won(a.total);
+    $('#aRowMat').textContent = won(a.mat);
+    $('#aRowTravel').textContent = won(travel);
+    if (taxMode === 'withhold') {
+      $('#aRowTaxWrap').classList.remove('hide');
+      $('#aRowTaxWrap').querySelector('.k').textContent = '− 원천징수 3.3%';
+      $('#aRowTax').textContent = won(a.tax);
+    } else if (taxMode === 'vat') {
+      $('#aRowTaxWrap').classList.remove('hide');
+      $('#aRowTaxWrap').querySelector('.k').textContent = '− 부가세 10%';
+      $('#aRowTax').textContent = won(a.tax);
+    } else {
+      $('#aRowTaxWrap').classList.add('hide');
+    }
+    $('#aRowNet').textContent = won(a.net);
+
+    var noteA = '목표 ' + fmt(target) + '원보다 <b>' + (a.spread >= 0 ? '+' : '') + fmt(a.spread) + '원</b>';
+    noteA += a.spread > 0 ? ' (1인당 단가를 1,000원 단위로 올린 만큼)' : '';
+    if (taxMode === 'vat') noteA += '. 청구서에는 공급가액 ' + fmt(a.supply) + '원 + 부가세 ' + fmt(a.tax) + '원으로 나눠 적으면 됩니다.';
+    else if (taxMode === 'withhold') noteA += '. 기관 지급액 ' + fmt(a.total) + '원 중 ' + fmt(a.tax) + '원이 원천징수됩니다.';
+    else noteA += '.';
+    if (extHours > 0) noteA += ' 실질 시급은 <b>' + won(a.net / extHours) + '</b>이에요.';
+    $('#aNote').innerHTML = noteA;
+
+    barLabel1 = '내 순수익'; barValue1 = won(a.net);
+    barLabel2 = '실질 시급'; barValue2 = extHours > 0 ? won(a.net / extHours) : '—';
+  } else {
+    var perMode = $('#budgetMode').value === 'per';
+    var b = CALC.extBudget({
+      input: toNum($('#budget').value), perPersonMode: perMode,
+      matEach: extMat, people: extPeople, travel: travel, taxMode: taxMode
+    });
+    var j = CALC.judge(b.net);
+    $('#bBadge').className = 'badge ' + j.cls;
+    $('#bIcon').textContent = j.icon;
+    $('#bTitle').textContent = j.title;
+    $('#bNet').innerHTML = fmt(b.net) + '<small>원</small>';
+    $('#bBd').textContent = '예산 ' + fmt(b.total) + '원 − ' + (b.tax > 0 ? '세금 ' + fmt(b.tax) + '원 − ' : '') + '재료 ' + fmt(b.mat) + '원 − 이동 ' + fmt(travel) + '원';
+    $('#bHourly').textContent = extHours > 0 ? won(b.net / extHours) : '—';
+
+    var desc;
+    if (j.cls === 'good') {
+      desc = '2시간 기준 25만 원 이상 — 지금 조건이면 진행해도 좋아요. 1인당 ' + fmt(b.perPerson) + '원꼴입니다.';
+    } else if (j.cls === 'soso') {
+      desc = '20만 원은 넘지만 25만 원에는 ' + fmt(250000 - b.net) + '원 모자라요. 인원을 늘리거나 재료비를 낮춰 보세요.';
+    } else {
+      desc = '이동 시간까지 생각하면 손해예요. 기준(25만 원)까지 ' + fmt(250000 - b.net) + '원 부족합니다.';
+    }
+    var need = CALC.needFor(250000, b.mat, travel, taxMode);
+    var needRound = Math.ceil(need / 1000) * 1000;
+    if (b.net < 250000) {
+      desc += ' 25만 원을 받으려면 총 예산 ' + fmt(needRound) + '원(1인당 ' + fmt(Math.ceil(need / b.people / 1000) * 1000) + '원) 이상이어야 해요.';
+    }
+    $('#bDesc').textContent = desc;
+
+    $('#bRowTotal').textContent = won(b.total);
+    $('#bRowMat').textContent = won(b.mat);
+    $('#bRowTravel').textContent = won(travel);
+    if (b.tax > 0) {
+      $('#bRowTaxWrap').classList.remove('hide');
+      $('#bRowTaxWrap').querySelector('.k').textContent = taxMode === 'vat' ? '− 부가세 10%' : '− 원천징수 3.3%';
+      $('#bRowTax').textContent = won(b.tax);
+    } else {
+      $('#bRowTaxWrap').classList.add('hide');
+    }
+    $('#bRowNet').textContent = won(b.net);
+    $('#bNote').innerHTML = '예산을 1인당 ' + fmt(b.perPerson) + '원꼴로 받는 셈이에요. 내 기준은 <b>2시간 20~30만 원</b>.';
+
+    barLabel1 = '내 순수익'; barValue1 = won(b.net);
+    barLabel2 = '실질 시급'; barValue2 = extHours > 0 ? won(b.net / extHours) : '—';
+  }
+
+  /* ---- bottom bar ---- */
+  if (curTab === '1') {
+    barLabel1 = '1인당 순수익'; barValue1 = won(d.net);
+    barLabel2 = '내 시급'; barValue2 = d.hours > 0 ? won(d.hourly) : '—';
+  }
+  $('#barK1').textContent = barLabel1;
+  $('#barV1').textContent = barValue1;
+  $('#barK2').textContent = barLabel2;
+  $('#barV2').textContent = barValue2;
+}
+
+/* ---------- copy ---------- */
+$('#copyBtn').addEventListener('click', function () {
+  var t = $('#shareText').textContent;
+  var btn = $('#copyBtn');
+  function done() { btn.textContent = '복사했어요 ✓'; setTimeout(function () { btn.textContent = '문구 복사하기'; }, 1600); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(done, fallback);
+  } else fallback();
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = t;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { btn.textContent = '길게 눌러 복사해 주세요'; }
+    document.body.removeChild(ta);
+  }
+});
+
+/* ---------- init ---------- */
+(function init() {
+  PRESETS.stand.mats.forEach(function (m) { addRow(m); });
+  loadCurriculum();
+  captureBase();
+  CUR_SELECTED = '단스탠드';
+  updateFeeName();
+  renderCurriculum();
+  setCurPanel(false);
+  render();
+  // tab2 재료비는 원데이 계산값으로 시작
+  var d0 = calcOneDay();
+  setMoney($('#extMat'), Math.round(d0.matTotal));
+  render();
+})();
+</script>
+</body>
+</html>
