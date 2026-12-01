@@ -162,13 +162,19 @@
     font-variant-numeric:tabular-nums}
   .mini em{display:block;margin-top:3px;font-style:normal;font-size:10px;color:var(--faint);line-height:1.35}
 
-  /* people grid */
-  .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:11px}
-  .pg{background:#FAF7F0;border:1px solid var(--line-2);border-radius:11px;padding:9px 6px;text-align:center}
+  /* people grid — 1~10명을 5열×2행으로 (좁은 화면은 2열×5행) */
+  .pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:11px}
+  .pg{background:#FAF7F0;border:1px solid var(--line-2);border-radius:10px;padding:8px 4px;text-align:center;min-width:0}
   .pg span{display:block;font-size:10px;font-weight:700;color:var(--muted)}
-  .pg b{display:block;margin-top:3px;font-size:12px;font-weight:800;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .pg b{display:block;margin-top:3px;font-size:11px;font-weight:800;color:var(--ink-soft);
+    font-variant-numeric:tabular-nums;letter-spacing:-.03em}
   .pg.on{background:#EEF2EC;border-color:#C9D6C6}
   .pg.on b{color:var(--olive)}
+  @media (max-width:399px){
+    .pgrid{grid-template-columns:repeat(2,1fr)}
+    .pg{padding:9px 8px}
+    .pg b{font-size:12.5px;letter-spacing:0}
+  }
 
   /* chips */
   .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
@@ -426,8 +432,8 @@
       <label class="field" style="display:block">
         <span class="fl" style="display:block;margin-bottom:8px">결제 방식</span>
         <select id="payMethod">
-          <option value="naver">네이버톡톡 (예약금 2만 계좌이체 + 잔금 카드 1.5%)</option>
-          <option value="card">전액 카드결제 (1.5%)</option>
+          <option value="naver">네이버톡톡 (예약금 계좌이체 + 잔금 카드 0.4%)</option>
+          <option value="card">전액 카드결제 (영세 0.4%)</option>
           <option value="np">네이버예약 / 네이버페이 (3.5%)</option>
           <option value="bank">전액 계좌이체 / 현금 (0%)</option>
           <option value="custom">직접 입력 (%)</option>
@@ -445,6 +451,7 @@
       </label>
 
       <p class="note" id="payNote"></p>
+      <p class="note" id="feeGuide">카드 수수료는 <b>2026년 상반기 영세가맹점 우대수수료율</b>로 잡았어요. 연매출 3억 원 이하 영세가맹점 기준 신용카드 0.4% (체크카드 0.15%). 단말기·PG 계약에 따라 다르면 직접 입력을 쓰세요.</p>
     </section>
 
     <section class="card">
@@ -485,11 +492,11 @@
 
     <section class="hero">
       <p class="hero-lb">1인당 진짜 순수익</p>
-      <p class="hero-val" id="rNet">51,100<small>원</small></p>
-      <p class="hero-bd" id="rBd">수강료 60,000원 − 재료 8,300원 − 수수료 600원</p>
+      <p class="hero-val" id="rNet">51,540<small>원</small></p>
+      <p class="hero-bd" id="rBd">수강료 60,000원 − 재료 8,300원 − 수수료 160원</p>
       <div class="hero-rate">
         <span>내 실제 시급</span>
-        <strong id="rHourly">17,033원</strong>
+        <strong id="rHourly">17,180원</strong>
       </div>
     </section>
 
@@ -501,8 +508,8 @@
       </div>
       <div class="mini">
         <span>1인당 결제 수수료</span>
-        <strong id="rFee">600원</strong>
-        <em id="rFeeNote">잔금 40,000원 × 1.5%</em>
+        <strong id="rFee">160원</strong>
+        <em id="rFeeNote">잔금 40,000원 × 0.4%</em>
       </div>
     </div>
 
@@ -510,14 +517,14 @@
       <p class="card-t">클래스 전체로 보면 <span class="hint">같은 수업, 인원만 변경</span></p>
       <label class="field" style="border:0;padding-top:0">
         <span class="fl">인원<small>한 클래스에 몇 명?</small></span>
-        <span class="inp"><input id="people" type="text" inputmode="numeric" value="2"><em>명</em></span>
+        <span class="inp"><input id="people" type="text" inputmode="numeric" value="2" max="10" aria-label="인원"><em>명</em></span>
       </label>
-      <input type="range" id="peopleRange" min="1" max="6" step="1" value="2" aria-label="인원">
-      <div class="range-scale"><span>1명</span><span>2명</span><span>3명</span><span>4명</span><span>5명</span><span>6명</span></div>
+      <input type="range" id="peopleRange" min="1" max="10" step="1" value="2" aria-label="인원">
+      <div class="range-scale"><span>1명</span><span>2명</span><span>3명</span><span>4명</span><span>5명</span><span>6명</span><span>7명</span><span>8명</span><span>9명</span><span>10명</span></div>
 
       <div class="total-line" style="margin-top:14px">
         <span class="k">클래스 총 순수익</span>
-        <span class="v" id="rTotal">102,200원</span>
+        <span class="v" id="rTotal">103,080원</span>
       </div>
       <div class="pgrid" id="peopleGrid"></div>
     </section>
@@ -684,6 +691,17 @@
     </section>
 
     <section class="card">
+      <p class="card-t">결제 수수료 기준</p>
+      <div class="rows">
+        <div class="row"><span class="k">신용카드 (영세가맹점)</span><span class="v" style="font-weight:700">0.4%</span></div>
+        <div class="row"><span class="k">체크카드 (영세가맹점)</span><span class="v" style="font-weight:700">0.15%</span></div>
+        <div class="row"><span class="k">네이버예약 · 네이버페이</span><span class="v" style="font-weight:700">3.5%</span></div>
+        <div class="row"><span class="k">계좌이체 · 현금</span><span class="v" style="font-weight:700">0%</span></div>
+      </div>
+      <p class="note">2026년 상반기 금융위 우대수수료율 기준. 연매출 3억 원 이하 영세가맹점 기준 신용카드 0.4% (체크카드 0.15%). 단말기·PG 계약에 따라 다르면 직접 입력을 쓰세요.</p>
+    </section>
+
+    <section class="card">
       <p class="card-t">공방 선생님들께 나눌 때</p>
       <p class="quote" id="shareText">수업료 6만 원, 다 남는 줄 알았어요.
 재료비랑 카드 수수료 빼면 5만 원 조금 넘더라고요.
@@ -704,9 +722,9 @@
 
 <div class="bar" id="bar">
   <div class="bar-in">
-    <div class="bcell"><span id="barK1">1인당 순수익</span><strong id="barV1">51,100원</strong></div>
+    <div class="bcell"><span id="barK1">1인당 순수익</span><strong id="barV1">51,540원</strong></div>
     <div class="sep"></div>
-    <div class="bcell"><span id="barK2">내 시급</span><strong id="barV2">17,033원</strong></div>
+    <div class="bcell"><span id="barK2">내 시급</span><strong id="barV2">17,180원</strong></div>
   </div>
 </div>
 
@@ -714,6 +732,9 @@
 /* JS가 살아 있으면(사파리·크롬) 맨 위 미리보기 안내는 바로 숨긴다 */
 document.getElementById('jsBanner').style.display = 'none';
 /* ==================== CORE-START ==================== */
+/* 영세가맹점(연매출 3억 원 이하) 우대수수료율 — 2026년 상반기 기준 신용카드 0.4%, 체크카드 0.15% */
+var CARD_RATE = 0.004;
+var PEOPLE_MAX = 10;
 var CALC = {
   /* 방식 A: 무게·수량 기준 */
   rowCostWeight: function (price, bundleQty, use, lossPct) {
@@ -731,9 +752,9 @@ var CALC = {
     var f = +fee || 0;
     if (method === 'naver') {
       var dep = Math.min(Math.max(+deposit || 0, 0), f);
-      return (f - dep) * 0.015;
+      return (f - dep) * CARD_RATE;
     }
-    if (method === 'card') return f * 0.015;
+    if (method === 'card') return f * CARD_RATE;
     if (method === 'np') return f * 0.035;
     if (method === 'custom') return f * ((+customRate || 0) / 100);
     return 0;
@@ -1279,7 +1300,7 @@ $('#peopleRange').addEventListener('input', function () {
 });
 $('#people').addEventListener('input', function () {
   var raw = $('#people').value.replace(/[^0-9]/g, '');
-  var v = Math.min(6, Math.max(1, Math.round(parseInt(raw || '1', 10))));
+  var v = Math.min(PEOPLE_MAX, Math.max(1, Math.round(parseInt(raw || '1', 10))));
   if (raw !== String(v)) $('#people').value = String(v);
   $('#peopleRange').value = v;
   render();
@@ -1369,9 +1390,9 @@ function payNoteText(d) {
   if (d.method === 'naver') {
     var dep = Math.min(Math.max(d.deposit, 0), d.fee);
     var bal = Math.max(0, d.fee - dep);
-    return '예약금 ' + fmt(dep) + '원은 계좌이체(수수료 0), 잔금 ' + fmt(bal) + '원에만 카드 1.5%가 붙어요. 실제 수수료 <b>' + fmt(d.charge) + '원</b>.';
+    return '예약금 ' + fmt(dep) + '원은 계좌이체(수수료 0), 잔금 ' + fmt(bal) + '원에만 카드 0.4%가 붙어요. 실제 수수료 <b>' + fmt(d.charge) + '원</b>.';
   }
-  if (d.method === 'card') return '수강료 전액에 1.5% — 실제 수수료 <b>' + fmt(d.charge) + '원</b>.';
+  if (d.method === 'card') return '수강료 전액에 0.4% — 실제 수수료 <b>' + fmt(d.charge) + '원</b>.';
   if (d.method === 'np') return '네이버예약·네이버페이 정산 수수료 3.5% — 실제 수수료 <b>' + fmt(d.charge) + '원</b>.';
   if (d.method === 'bank') return '계좌이체·현금은 결제 수수료가 없어요.';
   return '직접 입력한 수수료율을 수강료 전체에 적용합니다 — 실제 수수료 <b>' + fmt(d.charge) + '원</b>.';
@@ -1404,19 +1425,19 @@ function render() {
   var feeNote;
   if (d.method === 'naver') {
     var bal = Math.max(0, d.fee - Math.min(Math.max(d.deposit, 0), d.fee));
-    feeNote = '잔금 ' + fmt(bal) + '원 × 1.5%';
-  } else if (d.method === 'card') feeNote = '수강료 전액 × 1.5%';
+    feeNote = '잔금 ' + fmt(bal) + '원 × 0.4%';
+  } else if (d.method === 'card') feeNote = '수강료 전액 × 0.4%';
   else if (d.method === 'np') feeNote = '수강료 전액 × 3.5%';
   else if (d.method === 'bank') feeNote = '수수료 없음';
   else feeNote = '수강료 전액 × ' + toNum($('#customRate').value) + '%';
   $('#rFeeNote').textContent = feeNote;
 
-  var people = Math.min(6, Math.max(1, Math.round(toNum($('#people').value) || 1)));
+  var people = Math.min(PEOPLE_MAX, Math.max(1, Math.round(toNum($('#people').value) || 1)));
   var total = d.net * people;
   $('#rTotal').textContent = won(total);
 
   var pg = '';
-  for (var i = 1; i <= 6; i++) {
+  for (var i = 1; i <= PEOPLE_MAX; i++) {
     pg += '<div class="pg' + (i === people ? ' on' : '') + '"><span>' + i + '명</span><b>' + fmt(d.net * i) + '</b></div>';
   }
   $('#peopleGrid').innerHTML = pg;
